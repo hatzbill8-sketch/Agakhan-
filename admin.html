@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Aga Khan Hospital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #0d9488; --text-dark: #1e293b; --text-light: #64748b; --bg-light: #f0fdfa; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-light); color: var(--text-dark); padding-bottom: 2rem; }
+        
+        nav { background: white; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .logo { font-size: 1.2rem; font-weight: 700; color: var(--primary); display: flex; gap: 10px; align-items: center; text-decoration: none;}
+        
+        .container { max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
+        .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;}
+        
+        .clear-btn { background: #ef4444; color: white; border: none; padding: 0.6rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+        
+        .app-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); border-left: 4px solid var(--primary); }
+        .app-header { display: flex; justify-content: space-between; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem; }
+        .app-name { font-weight: 700; font-size: 1.1rem; }
+        .app-date { font-size: 0.75rem; color: var(--text-light); }
+        
+        .detail { margin-bottom: 0.5rem; font-size: 0.9rem; display: flex; justify-content: space-between; }
+        .detail span:first-child { color: var(--text-light); }
+        .detail span:last-child { font-weight: 600; color: var(--text-dark); }
+        
+        .screenshot-box { margin-top: 1rem; text-align: center; }
+        .screenshot-box img { max-width: 100%; border-radius: 8px; border: 1px solid #e2e8f0; max-height: 150px; cursor: pointer; transition: 0.3s; }
+        .screenshot-box img:hover { transform: scale(1.02); }
+        
+        .empty-state { text-align: center; padding: 3rem; background: white; border-radius: 12px; color: var(--text-light); }
+        .empty-state i { font-size: 3rem; color: #cbd5e1; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="logo"><i class="fas fa-shield-alt"></i> Admin Dashboard</a>
+        <div style="display:flex; gap: 1rem; align-items:center;">
+            <span style="font-size: 0.85rem; color: var(--text-light);" id="welcomeUser">Loading...</span>
+            <button onclick="logout()" style="background: none; border: 1px solid #ef4444; color: #ef4444; padding: 0.4rem 0.8rem; border-radius: 6px; cursor: pointer; font-weight:600;">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="header-actions">
+            <h2>Recent Applications</h2>
+            <button class="clear-btn" onclick="clearData()"><i class="fas fa-trash"></i> Clear All Data</button>
+        </div>
+
+        <div class="grid" id="applicationsGrid">
+            <!-- Applications will appear here -->
+        </div>
+    </div>
+
+    <script type="module">
+        // --- FIREBASE SETUP & SECURITY ---
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyB5fvNFeVSic3_J66rJYOTi6L5BvKPtjCE",
+          authDomain: "agakhan-b220c.firebaseapp.com",
+          projectId: "agakhan-b220c",
+          storageBucket: "agakhan-b220c.firebasestorage.app",
+          messagingSenderId: "304274751969",
+          appId: "1:304274751969:web:509b9d1f21171cb69012a0",
+          measurementId: "G-JNMSJLEDV4"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        // Check if logged in
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                document.getElementById('welcomeUser').textContent = `Hi, ${user.displayName ? user.displayName.split('(')[0] : 'Admin'}`;
+                loadApplications(); // Load data only if logged in
+            } else {
+                window.location.href = 'login.html';
+            }
+        });
+
+        window.logout = function() {
+            signOut(auth).then(() => {
+                window.location.href = 'login.html';
+            });
+        };
+
+        // --- DASHBOARD LOGIC ---
+        window.loadApplications = function() {
+            const grid = document.getElementById('applicationsGrid');
+            let applications = JSON.parse(localStorage.getItem('agaKhanApplications')) || [];
+
+            if (applications.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <i class="fas fa-inbox"></i>
+                        <h3>No applications yet on this device</h3>
+                        <p>Submit a test application from this phone to see it here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            applications.reverse();
+            grid.innerHTML = "";
+
+            applications.forEach(app => {
+                grid.innerHTML += `
+                    <div class="app-card">
+                        <div class="app-header">
+                            <div class="app-name">${app.name}</div>
+                            <div class="app-date">${app.date}</div>
+                        </div>
+                        <div class="detail"><span>Job Role:</span> <span>${app.job}</span></div>
+                        <div class="detail"><span>Email:</span> <span style="font-size: 0.85rem;">${app.email || 'N/A'}</span></div>
+                        <div class="detail"><span>Phone:</span> <span>${app.phone || 'N/A'}</span></div>
+                        <div class="detail"><span>Amount Paid:</span> <span style="color: #22c55e;">KSh ${parseInt(app.fee).toLocaleString()}</span></div>
+                        <div class="detail"><span>M-Pesa Code:</span> <span style="font-family: monospace; font-size: 1rem;">${app.code}</span></div>
+                        <div class="screenshot-box">
+                            <p style="font-size: 0.8rem; color: var(--text-light); margin-bottom: 0.5rem;">Screenshot:</p>
+                            <img src="${app.image}" onclick="viewImage('${app.image}')" alt="M-Pesa Screenshot">
+                        </div>
+                    </div>
+                `;
+            });
+        };
+
+        window.viewImage = function(src) {
+            const win = window.open();
+            win.document.write(`<body style="margin:0; display:flex; justify-content:center; align-items:center; height:100vh; background:#000;"><img src="${src}" style="max-width:100%; max-height:100%;"></body>`);
+        };
+
+        window.clearData = function() {
+            if (confirm("Are you sure you want to delete all application data?")) {
+                localStorage.removeItem('agaKhanApplications');
+                loadApplications();
+            }
+        };
+    </script>
+</body>
+          </html>
