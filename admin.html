@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Aga Khan Hospital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, onValue, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyB5fvNFeVSic3_J66rJYOTi6L5BvKPtjCE",
+          authDomain: "agakhan-b220c.firebaseapp.com",
+          databaseURL: "https://agakhan-b220c-default-rtdb.asia-southeast1.firebasedatabase.app",
+          projectId: "agakhan-b220c",
+          storageBucket: "agakhan-b220c.firebasestorage.app",
+          messagingSenderId: "304274751969",
+          appId: "1:304274751969:web:ef5ec22db0199a5b9012a0",
+          measurementId: "G-KBXZ8LMK2Q"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        window.db = getDatabase(app);
+        window.fbRef = ref;
+        window.fbOnValue = onValue;
+        window.fbRemove = remove;
+    </script>
+    <style>
+        :root { --primary: #0d9488; --text-dark: #1e293b; --text-light: #64748b; --bg-light: #f0fdfa; --success: #22c55e; --danger: #ef4444; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg-light); color: var(--text-dark); padding: 1rem; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; background: white; padding: 1rem 1.5rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .logo { font-size: 1.3rem; font-weight: 700; color: var(--primary); }
+        .pin-screen { background: white; padding: 2rem; border-radius: 12px; text-align: center; max-width: 360px; margin: 4rem auto; box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+        .pin-screen input { width: 100%; padding: 1rem; font-size: 1.5rem; text-align: center; letter-spacing: 8px; border: 1px solid #e2e8f0; border-radius: 8px; margin: 1rem 0; outline: none; }
+        .pin-screen button { width: 100%; padding: 0.9rem; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        .grid { display: grid; gap: 1rem; }
+        .card { background: white; border-radius: 12px; padding: 1.3rem; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border-left: 4px solid var(--primary); }
+        .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem; }
+        .card-top h3 { font-size: 1.1rem; }
+        .badge { font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.6rem; border-radius: 20px; background: #dcfce7; color: #166534; }
+        .detail { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--text-light); }
+        .detail strong { color: var(--text-dark); }
+        .code-highlight { background: #f0fdf4; padding: 0.5rem; border-radius: 6px; text-align: center; font-weight: 700; color: var(--primary); letter-spacing: 2px; margin: 0.6rem 0; }
+        .btn-group { display: flex; gap: 0.8rem; margin-top: 1rem; }
+        .btn-approve { flex: 1; padding: 0.7rem; background: var(--success); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        .btn-reject { flex: 1; padding: 0.7rem; background: var(--danger); color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🏥 Aga Khan Admin Panel</div>
+            <button onclick="window.location.href='index.html'" style="padding:0.5rem 1rem; border:1px solid #e2e8f0; background:white; border-radius:8px; cursor:pointer;">Exit</button>
+        </div>
+
+        <div id="pinScreen" class="pin-screen">
+            <h2>Enter Admin PIN</h2>
+            <p style="color:var(--text-light); font-size:0.85rem; margin-top:4px;">Default PIN: 1234</p>
+            <input type="password" id="adminPin" maxlength="4" placeholder="••••">
+            <button onclick="checkPin()">Unlock Panel</button>
+        </div>
+
+        <div id="adminDashboard" style="display:none;">
+            <h2 style="margin-bottom:1rem;">Global Applications (Live)</h2>
+            <div id="appGrid" class="grid"></div>
+        </div>
+    </div>
+
+    <script>
+        const SECRET_PIN = "1234";
+
+        function checkPin() {
+            if(document.getElementById('adminPin').value === SECRET_PIN) {
+                document.getElementById('pinScreen').style.display = 'none';
+                document.getElementById('adminDashboard').style.display = 'block';
+                loadApplicationsLive();
+            } else alert("Incorrect PIN");
+        }
+
+        function loadApplicationsLive() {
+            const grid = document.getElementById('appGrid');
+            grid.innerHTML = "Loading applications from cloud...";
+
+            window.fbOnValue(window.fbRef(window.db, 'applications'), (snapshot) => {
+                grid.innerHTML = "";
+                const data = snapshot.val();
+                if(!data) {
+                    grid.innerHTML = `<div class="card">No applications submitted yet globally.</div>`;
+                    return;
+                }
+
+                // Convert object to array and sort newest first
+                const apps = Object.entries(data).map(([key, val]) => ({ key, ...val })).sort((a,b) => b.timestamp - a.timestamp);
+
+                apps.forEach(app => {
+                    grid.innerHTML += `
+                        <div class="card">
+                            <div class="card-top">
+                                <h3>${app.name}</h3>
+                                <span class="badge">Pending</span>
+                            </div>
+                            <div class="detail"><span>Job Role:</span> <strong>${app.job}</strong></div>
+                            <div class="detail"><span>Hospital Branch:</span> <strong>${app.branch || 'Nairobi Main'}</strong></div>
+                            <div class="detail"><span>Email:</span> <strong>${app.email || 'N/A'}</strong></div>
+                            <div class="detail"><span>Phone:</span> <strong>${app.phone || 'N/A'}</strong></div>
+                            <div class="detail"><span>M-Pesa Code:</span> <strong>${app.mpesaCode || 'N/A'}</strong></div>
+                            <div class="detail"><span>Amount Paid:</span> <strong>KSh ${parseInt(app.fee || 0).toLocaleString()}</strong></div>
+                            <div class="detail"><span>Date:</span> <strong>${app.date}</strong></div>
+                            <div class="code-highlight">Confirmation Code: ${app.code}</div>
+                            <div class="btn-group">
+                                <button class="btn-approve" onclick="alert('Approved ${app.name}')">Approve</button>
+                                <button class="btn-reject" onclick="window.fbRemove(window.fbRef(window.db, 'applications/${app.key}'))">Delete</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+        }
+    </script>
+</body>
+</html>
