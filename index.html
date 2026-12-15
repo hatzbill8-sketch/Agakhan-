@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Careers | Aga Khan Hospital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #0d9488; --text-dark: #1e293b; --text-light: #64748b; --bg-light: #f0fdfa; --border: #e2e8f0; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg-light); color: var(--text-dark); }
+        nav { background: white; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06); position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 1.4rem; font-weight: 700; color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+        .nav-right { display: flex; gap: 0.8rem; align-items: center; }
+        .btn-nav { padding: 0.5rem 1rem; border-radius: 8px; font-weight: 600; font-size: 0.85rem; text-decoration: none; background: var(--primary); color: white; }
+        .btn-nav.outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+        .hero { text-align: center; padding: 3rem 1rem; background: linear-gradient(135deg, #e0f2fe 0%, #f0fdfa 100%); }
+        .hero h1 { font-size: 2.2rem; margin-bottom: 0.8rem; }
+        .hero p { color: var(--text-light); max-width: 600px; margin: 0 auto; }
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .filters { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem; }
+        .search-bar { position: relative; max-width: 400px; width: 100%; }
+        .search-bar input { width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; border: 1px solid var(--border); border-radius: 50px; outline: none; }
+        .search-bar i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-light); }
+        .branch-tabs { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem; }
+        .branch-tab { flex: 0 0 auto; padding: 0.5rem 1rem; border-radius: 20px; border: 1px solid var(--border); background: white; color: var(--text-light); font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+        .branch-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+        .job-card { background: white; border-radius: 16px; padding: 1.5rem; box-shadow: 0 4px 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; justify-content: space-between; border: 1px solid transparent; transition: 0.2s; }
+        .job-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+        .job-header { display: flex; justify-content: space-between; margin-bottom: 0.8rem; }
+        .job-icon { width: 48px; height: 48px; border-radius: 12px; background: var(--bg-light); color: var(--primary); display: flex; justify-content: center; align-items: center; font-size: 1.4rem; }
+        .salary-tag { background: #fef3c7; color: #b45309; padding: 0.25rem 0.7rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; height: fit-content; }
+        .job-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.3rem; }
+        .job-branch { font-size: 0.85rem; color: var(--primary); font-weight: 600; margin-bottom: 0.6rem; }
+        .pay-info { background: #f8fafc; padding: 0.65rem; border-radius: 8px; margin-bottom: 0.8rem; border-left: 3px solid var(--primary); font-size: 0.85rem; }
+        .apply-btn { display: block; text-align: center; text-decoration: none; padding: 0.8rem; background: var(--primary); color: white; border-radius: 8px; font-weight: 600; }
+        .terms-section { max-width: 1000px; margin: 3rem auto; padding: 0 1rem; }
+        .terms-box { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; max-height: 300px; overflow-y: auto; font-size: 0.85rem; color: var(--text-light); line-height: 1.6; }
+        .terms-box h3 { color: var(--text-dark); margin-bottom: 0.8rem; font-size: 1.1rem; }
+        .terms-box p { margin-bottom: 0.8rem; }
+        .terms-box strong { color: var(--text-dark); }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo"><i class="fas fa-hospital"></i> Aga Khan Hospital</a>
+        <div class="nav-right" id="navAuth"></div>
+    </nav>
+
+    <section class="hero">
+        <h1>Choose Your Branch & Apply</h1>
+        <p>Select your preferred Aga Khan Hospital branch and explore 25 open positions.</p>
+    </section>
+
+    <div class="container">
+        <div class="filters">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search job title...">
+            </div>
+            <div class="branch-tabs" id="branchTabs"></div>
+        </div>
+        <div class="job-grid" id="jobGrid"></div>
+    </div>
+
+    <section class="terms-section">
+        <div class="terms-box" id="termsBox">
+            <h3>Terms and Conditions</h3>
+
+            <p><strong>1. Introduction:</strong> By creating an account and using this job application platform, you agree to be bound by these Terms and Conditions.</p>
+            <p><strong>2. Eligibility:</strong> Users must be at least 18 years old and legally eligible to apply for healthcare positions in Kenya.</p>
+            <p><strong>3. Application Processing Fee:</strong> A processing fee is required via M-Pesa to <strong>0781556135</strong> before an application is submitted. Fees range from KSh 6,000 (entry-level roles) to KSh 25,000 (senior specialist roles).</p>
+            <p><strong>4. Manual Verification:</strong> After paying, applicants must upload a valid M-Pesa confirmation code and screenshot. Applications remain pending until verified by the Admin.</p>
+            <p><strong>5. CV & Document Requirements:</strong> A valid PDF or Word CV must be uploaded. Falsified documents, fake screenshots, or mismatched details will lead to automatic rejection and blacklisting.</p>
+            <p><strong>6. Demo & Disclaimer Notice:</strong> This website is a <strong>student demo project</strong> created for educational and portfolio purposes only. It is <strong>not affiliated with, endorsed by, or connected to Aga Khan University Hospital</strong> or any of its branches. All job listings, salaries, and processing fees shown are simulated examples.</p>
+            <p><strong>7. Account & Email Confirmation:</strong> Applicants must register using a valid Gmail address. A confirmation code will be sent to their email upon submission.</p>
+            <p><strong>8. Privacy & Data Use:</strong> Personal details provided (name, email, phone, CV, M-Pesa screenshot) are used only for this demo application process and are not shared with third parties.</p>
+            <p><strong>9. Refund Policy:</strong> Processing fees are non-refundable once submitted, as they cover administrative verification costs. Under this demo, no real funds are collected.</p>
+            <p><strong>10. Prohibited Conduct:</strong> Users must not attempt to exploit, hack, or reverse-engineer the platform. Any misuse will result in permanent removal.</p>
+            <p><strong>11. Intellectual Property:</strong> All code, designs, and content on this website belong to the student developer of this project.</p>
+            <p><strong>12. Limitation of Liability:</strong> The creators of this demo are not liable for any losses, misunderstandings, or misuse of this platform.</p>
+            <p><strong>13. Modifications:</strong> These terms may be updated at any time without prior notice. Continued use of the site means you accept the new terms.</p>
+            <p><strong>14. Governing Law:</strong> These terms are governed by the laws of Kenya.</p>
+        </div>
+    </section>
+
+    <script>
+        const akUser = JSON.parse(localStorage.getItem('ak_user'));
+        if (!localStorage.getItem('ak_logged') || !akUser) {
+            window.location.href = 'login.html';
+        }
+
+        document.getElementById('navAuth').innerHTML = `
+            <span style="font-size:0.85rem; color:var(--text-light);">Hi, ${akUser.name.split(' ')[0]}</span>
+            <a href="#" onclick="localStorage.removeItem('ak_logged'); location.reload();" class="btn-nav outline">Logout</a>
+        `;
+
+        const branches = [
+            "All Branches",
+            "Nairobi Main (Parklands)",
+            "Nairobi Aga Khan Hospital",
+            "Mombasa",
+            "Kisumu",
+            "Eldoret",
+            "Nakuru",
+            "Thika",
+            "Kisii"
+        ];
+
+        const jobs = [
+            { title: "Medical Specialist / Consultant", salary: "350,000 - 1,400,000+", fee: 25000, icon: "fa-user-md", branch: "Nairobi Aga Khan Hospital" },
+            { title: "Dentist (Dental Officer)", salary: "150,000 - 450,000+", fee: 22000, icon: "fa-tooth", branch: "Nairobi Main (Parklands)" },
+            { title: "Medical Officer (General Practitioner)", salary: "150,000 - 415,000", fee: 20000, icon: "fa-stethoscope", branch: "Mombasa" },
+            { title: "Pharmacist", salary: "140,000 - 380,000", fee: 18000, icon: "fa-pills", branch: "Nairobi Aga Khan Hospital" },
+            { title: "Specialist Nurse (ICU, Theatre, Renal)", salary: "90,000 - 220,000+", fee: 16000, icon: "fa-user-nurse", branch: "Kisumu" },
+            { title: "Medical Intern", salary: "68,000 - 206,000", fee: 14000, icon: "fa-graduation-cap", branch: "Nairobi Main (Parklands)" },
+            { title: "Specialized Clinical Officer", salary: "80,000 - 180,000", fee: 13000, icon: "fa-user-md", branch: "Eldoret" },
+            { title: "Radiographer / Sonographer", salary: "50,000 - 160,000", fee: 12000, icon: "fa-x-ray", branch: "Nakuru" },
+            { title: "Registered Clinical Officer (RCO)", salary: "45,000 - 145,000", fee: 11000, icon: "fa-clipboard-user", branch: "Thika" },
+            { title: "Registered Nurse (Diploma / BScN)", salary: "55,000 - 140,000", fee: 10000, icon: "fa-user-nurse", branch: "Mombasa" },
+            { title: "Optometrist", salary: "50,000 - 140,000", fee: 9500, icon: "fa-eye", branch: "Nairobi Main (Parklands)" },
+            { title: "Medical Laboratory Technologist", salary: "40,000 - 130,000", fee: 9000, icon: "fa-microscope", branch: "Kisumu" },
+            { title: "Physiotherapist", salary: "45,000 - 130,000", fee: 8500, icon: "fa-walking", branch: "Kisii" },
+            { title: "Public Health Officer (PHO)", salary: "45,000 - 130,000", fee: 8000, icon: "fa-shield-virus", branch: "Eldoret" },
+            { title: "Medical Engineering Technologist", salary: "45,000 - 130,000", fee: 8000, icon: "fa-tools", branch: "Nairobi Aga Khan Hospital" },
+            { title: "Occupational Therapist", salary: "45,000 - 120,000", fee: 7800, icon: "fa-hands-helping", branch: "Mombasa" },
+            { title: "Nutritionist & Dietitian", salary: "40,000 - 115,000", fee: 7500, icon: "fa-apple-alt", branch: "Nakuru" },
+            { title: "Dental Technologist", salary: "45,000 - 110,000", fee: 7200, icon: "fa-tooth", branch: "Nairobi Main (Parklands)" },
+            { title: "Orthopedic Technologist", salary: "40,000 - 100,000", fee: 7000, icon: "fa-bone", branch: "Thika" },
+            { title: "Pharmaceutical Technologist", salary: "35,000 - 95,000", fee: 6800, icon: "fa-prescription-bottle", branch: "Kisii" },
+            { title: "Health Records & Information Officer", salary: "35,000 - 95,000", fee: 6500, icon: "fa-folder-open", branch: "Kisumu" },
+            { title: "Medical Social Worker", salary: "35,000 - 90,000", fee: 6400, icon: "fa-hands", branch: "Mombasa" },
+            { title: "Emergency Medical Technician (EMT)", salary: "35,000 - 85,000", fee: 6300, icon: "fa-ambulance", branch: "Eldoret" },
+            { title: "Enrolled / Certificate Nurse", salary: "35,000 - 75,000", fee: 6200, icon: "fa-user-nurse", branch: "Nakuru" },
+            { title: "Mortician / Mortuary Attendant", salary: "25,000 - 65,000", fee: 6000, icon: "fa-cross", branch: "Nairobi Main (Parklands)" }
+        ];
+
+        let activeBranch = "All Branches";
+        let searchTerm = "";
+
+        const branchTabs = document.getElementById('branchTabs');
+        branches.forEach((b, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'branch-tab' + (i === 0 ? ' active' : '');
+            btn.innerText = b;
+            btn.onclick = () => {
+                activeBranch = b;
+                document.querySelectorAll('.branch-tab').forEach(x => x.classList.remove('active'));
+                btn.classList.add('active');
+                renderJobs();
+            };
+            branchTabs.appendChild(btn);
+        });
+
+        function renderJobs() {
+            const grid = document.getElementById('jobGrid');
+            const filtered = jobs.filter(j => {
+                const matchBranch = activeBranch === "All Branches" || j.branch === activeBranch;
+                const matchSearch = j.title.toLowerCase().includes(searchTerm.toLowerCase());
+                return matchBranch && matchSearch;
+            });
+
+            grid.innerHTML = filtered.map(j => `
+                <div class="job-card">
+                    <div>
+                        <div class="job-header">
+                            <div class="job-icon"><i class="fas ${j.icon}"></i></div>
+                            <span class="salary-tag">KSh ${j.salary}</span>
+                        </div>
+                        <h3 class="job-title">${j.title}</h3>
+                        <div class="job-branch"><i class="fas fa-map-marker-alt"></i> ${j.branch}</div>
+                        <div class="pay-info">
+                            <i class="fas fa-info-circle"></i> Application Fee: <strong>KSh ${j.fee.toLocaleString()}</strong>
+                        </div>
+                    </div>
+                    <a href="apply.html?job=${encodeURIComponent(j.title)}&fee=${j.fee}&branch=${encodeURIComponent(j.branch)}" class="apply-btn">
+                        Apply Now <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('searchInput').addEventListener('input', e => {
+            searchTerm = e.target.value;
+            renderJobs();
+        });
+
+        renderJobs();
+    </script>
+</body>
+</html>
